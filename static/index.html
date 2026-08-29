@@ -1,11 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EmotionAI — Understand the emotion behind your words</title>
+<meta name="description" content="Analyze text with a BiGRU-powered emotion detection model." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1> app is working</h1>
+
+<div class="noise" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="9.25" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M6.5 12.2C7.6 13.9 9.2 14.8 11 14.8C12.8 14.8 14.4 13.9 15.5 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="8.1" cy="9" r="1" fill="currentColor"/>
+          <circle cx="13.9" cy="9" r="1" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">EmotionAI</span>
+        <span class="brand-descriptor">Text emotion recognition</span>
+      </div>
+    </div>
+
+    <div class="status" id="statusIndicator" role="status" aria-live="polite">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-label" id="statusLabel">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="hero-eyebrow">BiGRU emotion model · six-class classifier</p>
+    <h1 class="hero-title">Understand the emotion<br class="hero-break"> behind your words.</h1>
+    <p class="hero-subtitle">Analyze text with a BiGRU-powered emotion detection model. Type a sentence, and watch it read between the lines.</p>
+  </section>
+
+  <section class="app-grid">
+
+    <!-- ANALYZER CARD -->
+    <div class="panel analyzer-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Your text</h2>
+        <span class="char-counter" id="charCounter" aria-live="off">0 / 2000</span>
+      </div>
+
+      <div class="textarea-shell" id="textareaShell">
+        <textarea
+          id="textInput"
+          class="text-input"
+          placeholder="Write a sentence and see what emotion it carries — “I finally got the job I’ve been waiting for.”"
+          maxlength="2000"
+          aria-label="Text to analyze for emotion"
+        ></textarea>
+      </div>
+
+      <div class="quick-prompts" role="group" aria-label="Example prompts">
+        <button type="button" class="prompt-chip" data-text="I finally achieved my dream.">I finally achieved my dream.</button>
+        <button type="button" class="prompt-chip" data-text="I am nervous about tomorrow.">I am nervous about tomorrow.</button>
+        <button type="button" class="prompt-chip" data-text="I can't believe this happened.">I can't believe this happened.</button>
+        <button type="button" class="prompt-chip" data-text="I really miss someone today.">I really miss someone today.</button>
+      </div>
+
+      <div class="analyzer-actions">
+        <button type="button" class="btn btn-ghost" id="clearBtn" aria-label="Clear text">Clear</button>
+        <button type="button" class="btn btn-primary" id="analyzeBtn" disabled aria-label="Analyze emotion">
+          <span class="btn-label">Analyze Emotion</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div class="panel result-panel" id="resultPanel">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-visual" aria-hidden="true">
+          <span class="empty-ring ring-1"></span>
+          <span class="empty-ring ring-2"></span>
+          <span class="empty-ring ring-3"></span>
+          <span class="empty-dot"></span>
+        </div>
+        <p class="empty-title">Your emotion analysis will appear here</p>
+        <p class="empty-subtitle">Enter a sentence and the model will break it down by feeling.</p>
+      </div>
+
+      <!-- Result state -->
+      <div class="result-content" id="resultContent" hidden>
+
+        <div class="result-primary">
+          <div class="confidence-gauge">
+            <svg viewBox="0 0 120 120" class="gauge-svg" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="gauge-track"/>
+              <circle cx="60" cy="60" r="52" class="gauge-fill" id="gaugeFill"/>
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-emoji" id="primaryEmoji">🙂</span>
+            </div>
+          </div>
+
+          <div class="result-primary-text">
+            <span class="result-eyebrow">Primary emotion</span>
+            <h3 class="result-emotion" id="primaryEmotion">—</h3>
+            <p class="result-confidence"><span id="confidenceValue">0</span>% confidence</p>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <h4 class="breakdown-title">Emotional breakdown</h4>
+          <ul class="breakdown-list" id="breakdownList"></ul>
+        </div>
+
+        <div class="analyzed-text-block">
+          <span class="analyzed-label">Analyzed text</span>
+          <p class="analyzed-text" id="analyzedText"></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>EmotionAI · powered by a BiGRU emotion classifier</p>
+</footer>
+
+<div class="toast-stack" id="toastStack" aria-live="assertive" aria-atomic="true"></div>
+
+<script src="/static/script.js"></script>
 </body>
 </html>
